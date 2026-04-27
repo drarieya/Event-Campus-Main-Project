@@ -1,0 +1,199 @@
+# Query: supabase
+# ContextLines: 1
+
+81 results - 9 files
+
+.env:
+  1: # VITE_SUPABASE_PROJECT_ID="ibhvkdlngxwijvegrvvf"
+  2: # VITE_SUPABASE_PUBLISHABLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImliaHZrZGxuZ3h3aWp2ZWdydnZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MDY0MTksImV4cCI6MjA3NTI4MjQxOX0.Ui9Cayha_MYWQsR_YadbUZE23L4bNdobH9ngekqpzzE"
+  3: # VITE_SUPABASE_URL="https://ibhvkdlngxwijvegrvvf.supabase.co"
+  4  # VITE_FIREBASE_API_KEY="AIzaSyAkyNxTRWYJwsxxei0BVNq67xXIbDnldI8"
+
+package-lock.json:
+    38          "@radix-ui/react-tooltip": "^1.2.7",
+    39:         "@supabase/supabase-js": "^2.74.0",
+    40          "@tanstack/react-query": "^5.83.0",
+
+  3167      },
+  3168:     "node_modules/@supabase/auth-js": {
+  3169        "version": "2.74.0",
+  3170:       "resolved": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.74.0.tgz",
+  3171        "integrity": "sha512-EJYDxYhBCOS40VJvfQ5zSjo8Ku7JbTICLTcmXt4xHMQZt4IumpRfHg11exXI9uZ6G7fhsQlNgbzDhFN4Ni9NnA==",
+
+  3173        "dependencies": {
+  3174:         "@supabase/node-fetch": "2.6.15"
+  3175        }
+  3176      },
+  3177:     "node_modules/@supabase/functions-js": {
+  3178        "version": "2.74.0",
+  3179:       "resolved": "https://registry.npmjs.org/@supabase/functions-js/-/functions-js-2.74.0.tgz",
+  3180        "integrity": "sha512-VqWYa981t7xtIFVf7LRb9meklHckbH/tqwaML5P3LgvlaZHpoSPjMCNLcquuLYiJLxnh2rio7IxLh+VlvRvSWw==",
+
+  3182        "dependencies": {
+  3183:         "@supabase/node-fetch": "2.6.15"
+  3184        }
+  3185      },
+  3186:     "node_modules/@supabase/node-fetch": {
+  3187        "version": "2.6.15",
+  3188:       "resolved": "https://registry.npmjs.org/@supabase/node-fetch/-/node-fetch-2.6.15.tgz",
+  3189        "integrity": "sha512-1ibVeYUacxWYi9i0cf5efil6adJ9WRyZBLivgjs+AUpewx1F3xPi7gLgaASI2SmIQxPoCEjAsLAzKPgMJVgOUQ==",
+
+  3197      },
+  3198:     "node_modules/@supabase/postgrest-js": {
+  3199        "version": "2.74.0",
+  3200:       "resolved": "https://registry.npmjs.org/@supabase/postgrest-js/-/postgrest-js-2.74.0.tgz",
+  3201        "integrity": "sha512-9Ypa2eS0Ib/YQClE+BhDSjx7OKjYEF6LAGjTB8X4HucdboGEwR0LZKctNfw6V0PPIAVjjzZxIlNBXGv0ypIkHw==",
+
+  3203        "dependencies": {
+  3204:         "@supabase/node-fetch": "2.6.15"
+  3205        }
+  3206      },
+  3207:     "node_modules/@supabase/realtime-js": {
+  3208        "version": "2.74.0",
+  3209:       "resolved": "https://registry.npmjs.org/@supabase/realtime-js/-/realtime-js-2.74.0.tgz",
+  3210        "integrity": "sha512-K5VqpA4/7RO1u1nyD5ICFKzWKu58bIDcPxHY0aFA7MyWkFd0pzi/XYXeoSsAifnD9p72gPIpgxVXCQZKJg1ktQ==",
+
+  3212        "dependencies": {
+  3213:         "@supabase/node-fetch": "2.6.15",
+  3214          "@types/phoenix": "^1.6.6",
+
+  3218      },
+  3219:     "node_modules/@supabase/storage-js": {
+  3220        "version": "2.74.0",
+  3221:       "resolved": "https://registry.npmjs.org/@supabase/storage-js/-/storage-js-2.74.0.tgz",
+  3222        "integrity": "sha512-o0cTQdMqHh4ERDLtjUp1/KGPbQoNwKRxUh6f8+KQyjC5DSmiw/r+jgFe/WHh067aW+WU8nA9Ytw9ag7OhzxEkQ==",
+
+  3224        "dependencies": {
+  3225:         "@supabase/node-fetch": "2.6.15"
+  3226        }
+  3227      },
+  3228:     "node_modules/@supabase/supabase-js": {
+  3229        "version": "2.74.0",
+  3230:       "resolved": "https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.74.0.tgz",
+  3231        "integrity": "sha512-IEMM/V6gKdP+N/X31KDIczVzghDpiPWFGLNjS8Rus71KvV6y6ueLrrE/JGCHDrU+9pq5copF3iCa0YQh+9Lq9Q==",
+
+  3233        "dependencies": {
+  3234:         "@supabase/auth-js": "2.74.0",
+  3235:         "@supabase/functions-js": "2.74.0",
+  3236:         "@supabase/node-fetch": "2.6.15",
+  3237:         "@supabase/postgrest-js": "2.74.0",
+  3238:         "@supabase/realtime-js": "2.74.0",
+  3239:         "@supabase/storage-js": "2.74.0"
+  3240        }
+
+package.json:
+  41      "@radix-ui/react-tooltip": "^1.2.7",
+  42:     "@supabase/supabase-js": "^2.74.0",
+  43      "@tanstack/react-query": "^5.83.0",
+
+src\components\dashboard\OrganizerDashboard.tsx:
+    1  import { useEffect, useState } from "react";
+    2: import { db, auth } from "@/integrations/firebase/client";
+    3: import { collection, getDocs, addDoc, deleteDoc,doc } from "firebase/firestore"; import { signOut } from "firebase/auth";
+       import { updateDoc } from "firebase/firestore"; 
+    4  import { Button } from "@/components/ui/button";
+
+   51    const fetchEvents = async () => {
+   52:    const snapshot = await getDocs(collection(db, "events")); const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+   66        (eventsData || []).map(async (event) => {
+   67:         const snapshot = await getDocs(collection(db, "events")); const count = snapshot.size;
+
+   83      if (editingEvent) {
+   84:       const { error } = await addDoc(collection(db, "events"), {...});
+
+  101      } else {
+  102:       await updateDoc(doc(db, "events", editingEvent.id), {
+  title: formData.title,
+});
+
+  126  
+  127:     const { error } = await deleteDoc(doc(db, "events", eventId));
+  128  
+
+  161    const handleSignOut = async () => {
+  162:     await signOut(auth);
+  163      navigate("/");
+
+src\components\dashboard\StudentDashboard.tsx:
+   1  import { useEffect, useState } from "react";
+   2: import { Session } from "@supabase/supabase-js";
+   3: import { supabase } from "@/integrations/supabase/client";
+   4  import { Button } from "@/components/ui/button";
+
+  42    const fetchEvents = async () => {
+  43:     const { data, error } = await supabase
+  44        .from("events")
+
+  57    const fetchRSVPs = async () => {
+  58:     const { data } = await supabase
+  59        .from("rsvps")
+
+  69      if (existingRSVP) {
+  70:       const { error } = await supabase
+  71          .from("rsvps")
+
+  80      } else {
+  81:       const { error } = await supabase
+  82          .from("rsvps")
+
+  95    const handleSignOut = async () => {
+  96:     await supabase.auth.signOut();
+  97      navigate("/");
+
+src\integrations\supabase\client.ts:
+   1  // This file is automatically generated. Do not edit it directly.
+   2: import { createClient } from '@supabase/supabase-js';
+   3  import type { Database } from './types';
+   4  
+   5: const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+   6: const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+   7  
+   8: // Import the supabase client like this:
+   9: // import { supabase } from "@/integrations/supabase/client";
+  10  
+  11: export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  12    auth: {
+
+src\integrations\supabase\types.ts:
+   11    // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+   12:   __InternalSupabase: {
+   13      PostgrestVersion: "13.0.5"
+
+  154  
+  155: type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+  156  
+
+src\pages\Auth.tsx:
+   2  import { useNavigate } from "react-router-dom";
+   3: import { supabase } from "@/integrations/supabase/client";
+   4  import { Button } from "@/components/ui/button";
+
+  22      // Check if user is already logged in
+  23:     supabase.auth.getSession().then(({ data: { session } }) => {
+  24        if (session) {
+
+  35        if (isSignUp) {
+  36:         const { error } = await supabase.auth.signUp({
+  37            email,
+
+  55        } else {
+  56:         const { error } = await supabase.auth.signInWithPassword({
+  57            email,
+
+src\pages\Dashboard.tsx:
+   2  import { useNavigate } from "react-router-dom";
+   3: import { supabase } from "@/integrations/supabase/client";
+   4: import { Session } from "@supabase/supabase-js";
+   5  import StudentDashboard from "@/components/dashboard/StudentDashboard";
+
+  16      // Set up auth state listener first
+  17:     const { data: { subscription } } = supabase.auth.onAuthStateChange(
+  18        (event, session) => {
+
+  27      const initializeUser = async () => {
+  28:       const { data: { session } } = await supabase.auth.getSession();
+  29        setSession(session);
+
+  37        // Fetch user role
+  38:       const { data: roleData } = await supabase
+  39          .from("user_roles")

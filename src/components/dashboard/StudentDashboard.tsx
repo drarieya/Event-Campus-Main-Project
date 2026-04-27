@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { User } from "firebase/auth";
+import { auth, db } from "@/integrations/supabase/client"; // <-- Firebase imports
+import { collection, getDocs, query, where, orderBy, doc, setDoc, getDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,10 +26,10 @@ interface RSVP {
 }
 
 interface StudentDashboardProps {
-  session: Session;
+  user: User;
 }
 
-const StudentDashboard = ({ session }: StudentDashboardProps) => {
+const StudentDashboard = ({ user }: StudentDashboardProps) => {
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [rsvps, setRsvps] = useState<RSVP[]>([]);
@@ -37,69 +38,70 @@ const StudentDashboard = ({ session }: StudentDashboardProps) => {
   useEffect(() => {
     fetchEvents();
     fetchRSVPs();
-  }, [session.user.id]);
+  }, [user.uid]);
 
+  // Fetch upcoming events from Firestore
   const fetchEvents = async () => {
-    const { data, error } = await supabase
-      .from("events")
-      .select("*")
-      .gte("event_date", new Date().toISOString())
-      .order("event_date", { ascending: true });
-
-    if (error) {
+    try {
+      const now = new Date();
+      const q = query(
+        collection(db, "events"),
+        where("event_date", ">=", now.toISOString()),
+        orderBy("event_date", "asc")
+      );
+      const snapshot = await getDocs(q);
+      const data: Event[] = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Event));
+      setEvents(data);
+    } catch (error) {
+      console.error(error);
       toast.error("Failed to load events");
-    } else {
-      setEvents(data || []);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
+  // Fetch user's RSVPs from Firestore
   const fetchRSVPs = async () => {
-    const { data } = await supabase
-      .from("rsvps")
-      .select("event_id, status")
-      .eq("user_id", session.user.id);
-
-    setRsvps(data || []);
+    try {
+      const snapshot = await getDocs(query(collection(db, "rsvps"), where("user_id", "==", user.uid)));
+      const data: RSVP[] = snapshot.docs.map((doc) => doc.data() as RSVP);
+      setRsvps(data);
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to load RSVPs");
+    }
   };
 
   const handleRSVP = async (eventId: string, status: "attending" | "interested") => {
-    const existingRSVP = rsvps.find((r) => r.event_id === eventId);
+    try {
+      const rsvpRef = doc(db, "rsvps", `${user.uid}_${eventId}`);
+      const docSnap = await getDoc(rsvpRef);
 
-    if (existingRSVP) {
-      const { error } = await supabase
-        .from("rsvps")
-        .update({ status })
-        .eq("event_id", eventId)
-        .eq("user_id", session.user.id);
-
-      if (error) {
-        toast.error("Failed to update RSVP");
-        return;
+      if (docSnap.exists()) {
+        await setDoc(rsvpRef, { event_id: eventId, user_id: user.uid, status }, { merge: true });
+      } else {
+        await setDoc(rsvpRef, { event_id: eventId, user_id: user.uid, status });
       }
-    } else {
-      const { error } = await supabase
-        .from("rsvps")
-        .insert({ event_id: eventId, user_id: session.user.id, status });
 
-      if (error) {
-        toast.error("Failed to RSVP");
-        return;
-      }
+      toast.success(`RSVP updated to ${status}!`);
+      fetchRSVPs();
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to RSVP");
     }
-
-    toast.success(`RSVP updated to ${status}!`);
-    fetchRSVPs();
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    navigate("/");
+    try {
+      await auth.signOut();
+      navigate("/auth");
+    } catch (error) {
+      console.error(error);
+      toast.error("Error signing out");
+    }
   };
 
-  const getUserRSVP = (eventId: string) => {
-    return rsvps.find((r) => r.event_id === eventId);
-  };
+  const getUserRSVP = (eventId: string) => rsvps.find((r) => r.event_id === eventId);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-secondary/5">
@@ -168,9 +170,7 @@ const StudentDashboard = ({ session }: StudentDashboardProps) => {
                         </Badge>
                       )}
                     </div>
-                    <CardDescription className="line-clamp-2">
-                      {event.description}
-                    </CardDescription>
+                    <CardDescription className="line-clamp-2">{event.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-2 text-sm">

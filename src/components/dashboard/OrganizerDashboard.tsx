@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { User } from "firebase/auth";
+import { auth, db } from "@/integrations/supabase/client";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  doc,
+  setDoc,
+  deleteDoc,
+  getDoc,
+} from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -27,10 +38,10 @@ interface EventWithRSVPs extends Event {
 }
 
 interface OrganizerDashboardProps {
-  session: Session;
+  user: User;
 }
 
-const OrganizerDashboard = ({ session }: OrganizerDashboardProps) => {
+const OrganizerDashboard = ({ user }: OrganizerDashboardProps) => {
   const navigate = useNavigate();
   const [events, setEvents] = useState<EventWithRSVPs[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,103 +57,86 @@ const OrganizerDashboard = ({ session }: OrganizerDashboardProps) => {
 
   useEffect(() => {
     fetchEvents();
-  }, [session.user.id]);
+  }, [user.uid]);
 
   const fetchEvents = async () => {
-    const { data: eventsData, error } = await supabase
-      .from("events")
-      .select("*")
-      .eq("organizer_id", session.user.id)
-      .order("event_date", { ascending: true });
+    try {
+      const q = query(
+        collection(db, "events"),
+        where("organizer_id", "==", user.uid),
+        orderBy("event_date", "asc")
+      );
+      const snapshot = await getDocs(q);
 
-    if (error) {
+      const eventsData: EventWithRSVPs[] = await Promise.all(
+        snapshot.docs.map(async (docSnap) => {
+          const data = docSnap.data() as Event;
+          const rsvpSnapshot = await getDocs(
+            query(collection(db, "rsvps"), where("event_id", "==", docSnap.id))
+          );
+          return { ...data, id: docSnap.id, rsvp_count: rsvpSnapshot.size };
+        })
+      );
+
+      setEvents(eventsData);
+    } catch (error) {
+      console.error(error);
       toast.error("Failed to load events");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Fetch RSVP counts for each event
-    const eventsWithCounts = await Promise.all(
-      (eventsData || []).map(async (event) => {
-        const { count } = await supabase
-          .from("rsvps")
-          .select("*", { count: "exact", head: true })
-          .eq("event_id", event.id);
-
-        return { ...event, rsvp_count: count || 0 };
-      })
-    );
-
-    setEvents(eventsWithCounts);
-    setLoading(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (editingEvent) {
-      const { error } = await supabase
-        .from("events")
-        .update({
-          title: formData.title,
-          description: formData.description,
-          event_date: formData.event_date,
-          location: formData.location,
+    try {
+      if (editingEvent) {
+        const eventRef = doc(db, "events", editingEvent.id);
+        await setDoc(
+          eventRef,
+          {
+            title: formData.title,
+            description: formData.description,
+            event_date: formData.event_date,
+            location: formData.location,
+            image_url: formData.image_url || null,
+          },
+          { merge: true }
+        );
+        toast.success("Event updated successfully!");
+      } else {
+        const newDocRef = doc(collection(db, "events"));
+        await setDoc(newDocRef, {
+          ...formData,
           image_url: formData.image_url || null,
-        })
-        .eq("id", editingEvent.id);
-
-      if (error) {
-        toast.error("Failed to update event");
-        return;
+          organizer_id: user.uid,
+        });
+        toast.success("Event created successfully!");
       }
 
-      toast.success("Event updated successfully!");
-    } else {
-      const { error } = await supabase.from("events").insert({
-        title: formData.title,
-        description: formData.description,
-        event_date: formData.event_date,
-        location: formData.location,
-        image_url: formData.image_url || null,
-        organizer_id: session.user.id,
-      });
-
-      if (error) {
-        toast.error("Failed to create event");
-        return;
-      }
-
-      toast.success("Event created successfully!");
+      setDialogOpen(false);
+      resetForm();
+      fetchEvents();
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to save event");
     }
-
-    setDialogOpen(false);
-    resetForm();
-    fetchEvents();
   };
 
   const handleDelete = async (eventId: string) => {
     if (!confirm("Are you sure you want to delete this event?")) return;
-
-    const { error } = await supabase.from("events").delete().eq("id", eventId);
-
-    if (error) {
+    try {
+      await deleteDoc(doc(db, "events", eventId));
+      toast.success("Event deleted successfully!");
+      fetchEvents();
+    } catch (error) {
+      console.error(error);
       toast.error("Failed to delete event");
-      return;
     }
-
-    toast.success("Event deleted successfully!");
-    fetchEvents();
   };
 
   const resetForm = () => {
-    setFormData({
-      title: "",
-      description: "",
-      event_date: "",
-      location: "",
-      image_url: "",
-    });
+    setFormData({ title: "", description: "", event_date: "", location: "", image_url: "" });
     setEditingEvent(null);
   };
 
@@ -159,8 +153,13 @@ const OrganizerDashboard = ({ session }: OrganizerDashboardProps) => {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    navigate("/");
+    try {
+      await auth.signOut();
+      navigate("/auth");
+    } catch (error) {
+      console.error(error);
+      toast.error("Error signing out");
+    }
   };
 
   return (
@@ -292,9 +291,7 @@ const OrganizerDashboard = ({ session }: OrganizerDashboardProps) => {
                 )}
                 <CardHeader>
                   <CardTitle className="text-xl">{event.title}</CardTitle>
-                  <CardDescription className="line-clamp-2">
-                    {event.description}
-                  </CardDescription>
+                  <CardDescription className="line-clamp-2">{event.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2 text-sm">
@@ -321,11 +318,7 @@ const OrganizerDashboard = ({ session }: OrganizerDashboardProps) => {
                       <Edit className="mr-1 h-4 w-4" />
                       Edit
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleDelete(event.id)}
-                    >
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(event.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
